@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>노병훈T 영어</title>
+<meta name="theme-color" content="#18264d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="노병훈T 영어">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script>
+/* ▼ 선생님 웹 앱 주소 (배포 관리 → Roy app → 웹 앱 URL). 배포를 새로 만들면 여기만 바꾸세요. */
+var EXEC = 'https://script.google.com/macros/s/AKfycbyeJ4cOcuZ_L19hSkGgcpNu0iqQ1SirIagPmGBR_Ys7FLduJui8_qXcATcvM54c7s681w/exec';
+
+/* 링크마다 홈 화면 앱이 그 학생 화면으로 바로 열리도록, 지금 주소를 시작 주소로 하는 앱 정보를 만들어요. */
+(function () {
+  var q = new URLSearchParams(location.search), admin = q.has('admin');
+  var dir = location.href.split('?')[0].replace(/[^\/]*$/, '');
+  var role = q.get('r') === 's' ? '학생' : '학부모';
+  var m = {
+    name: admin ? '노병훈T 학생 관리' : '노병훈T 영어 (' + role + ')',
+    short_name: admin ? '노병훈T 관리' : '노병훈T 영어',
+    start_url: location.href, scope: dir, id: location.href,
+    display: 'standalone', background_color: '#18264d', theme_color: '#18264d',
+    icons: [
+      { src: dir + 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: dir + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  };
+  var l = document.createElement('link'); l.rel = 'manifest';
+  l.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m));
+  document.head.appendChild(l);
+})();
+</script>
+<style>
+html,body{margin:0;height:100%;background:#18264d;overflow:hidden;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#f2f4f8}
+#msg{display:none;color:#fff;text-align:center;padding:30vh 24px 0;line-height:1.6}
+#msg b{font-size:22px}
+</style>
+</head>
+<body>
+<div id="msg"><b>노병훈T 영어</b><br>선생님께 받은 링크나 QR 코드로 열어 주세요.</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? '1' : '0';
+  var src = null;
+  if (q.has('admin')) src = EXEC + '?admin=1&app=' + app;
+  else if (q.get('k')) src = EXEC + '?k=' + encodeURIComponent(q.get('k')) + '&r=' + (q.get('r') === 's' ? 's' : 'p') + '&app=' + app;
+  if (!src) { document.getElementById('msg').style.display = 'block'; return; }
+  var f = document.createElement('iframe');
+  f.src = src; f.title = '노병훈T 영어'; f.allow = 'clipboard-write';
+  document.body.appendChild(f);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
