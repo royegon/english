@@ -9,8 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="노병훈T 영어">
+<link rel="manifest" href="manifest.webmanifest?v=5" id="mf">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
 <script>
 /* ▼ 선생님 웹 앱 주소 (배포 관리 → Roy app → 웹 앱 URL). 배포를 새로 만들면 여기만 바꾸세요. */
 var EXEC = 'https://script.google.com/macros/s/AKfycbyeJ4cOcuZ_L19hSkGgcpNu0iqQ1SirIagPmGBR_Ys7FLduJui8_qXcATcvM54c7s681w/exec';
@@ -18,7 +19,8 @@ var EXEC = 'https://script.google.com/macros/s/AKfycbyeJ4cOcuZ_L19hSkGgcpNu0iqQ1
 /* 갤럭시 등 안드로이드: 앱 정보 파일을 연결해서 '앱 설치'가 되게 해요.
    아이폰: 앱 정보 파일 없이도 홈 화면 앱이 되고, 지금 주소(학생 코드 포함) 그대로 열려요. */
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (!IOS) document.write('<link rel="manifest" href="manifest.webmanifest">');
+/* 아이폰은 앱 정보 파일을 빼서, 홈 화면 앱이 학생 코드가 든 지금 주소로 열리게 해요. */
+if (IOS) { var mf = document.getElementById('mf'); if (mf) mf.parentNode.removeChild(mf); }
 </script>
 <style>
 html,body{margin:0;height:100%;background:#18264d;overflow:hidden;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
@@ -74,7 +76,7 @@ iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width
     f.title = '노병훈T 영어'; f.allow = 'clipboard-write';
     document.body.appendChild(f);
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=5').catch(function () {});
 })();
 
 /* ---------- 앱 설치 안내 ---------- */
