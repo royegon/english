@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="노병훈T 영어">
-<link rel="manifest" href="manifest.webmanifest?v=5" id="mf">
+<link rel="manifest" href="manifest.webmanifest?v=6" id="mf">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <script>
@@ -76,7 +76,7 @@ iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width
     f.title = '노병훈T 영어'; f.allow = 'clipboard-write';
     document.body.appendChild(f);
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=5').catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=6').catch(function () {});
 })();
 
 /* ---------- 앱 설치 안내 ---------- */
@@ -128,7 +128,7 @@ iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width
     show('홈 화면에 추가하면 앱처럼 열려요.', '📲 앱으로 설치');
     $('barGo').onclick = function () {
       steps(samsung
-        ? '<ol><li>아래 <b>≡ 메뉴</b>를 눌러요</li><li><b>현재 페이지 추가 → 홈 화면</b>을 눌러요</li><li><b>추가</b>를 눌러요</li></ol>'
+        ? '<ol><li>주소창에 <b>⬇ 설치 아이콘</b>이 있으면 그걸 눌러요</li><li>없으면 오른쪽 아래 <b>⋮ (또는 ≡)</b> → <b>현재 페이지 추가 → 홈 화면</b></li><li><b>추가</b>를 눌러요</li></ol>'
         : '<ol><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요</li><li><b>설치 및 바로가기 만들기</b> (또는 <b>앱 설치</b>)를 눌러요</li><li><b>설치</b>를 눌러요</li></ol>'
         + '<p style="color:#66708a;font-size:14px;margin-top:-6px">홈 화면의 <b>노병훈T</b> 아이콘으로 열어 주세요. 처음 한 번은 비밀번호를 다시 넣어 주세요.</p>');
     };
