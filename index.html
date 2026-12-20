@@ -27,6 +27,19 @@ iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width
 #msg b{font-size:22px}
 #msg button{display:block;width:100%;max-width:340px;margin:12px auto 0;min-height:54px;border:0;border-radius:14px;background:#fff;color:#18264d;font:700 17px inherit;font-family:inherit}
 #msg .del{background:none;color:#ffffffb3;min-height:40px;font-size:14px;font-weight:600}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:none;align-items:center;gap:8px;background:#18264d;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;box-shadow:0 6px 24px #0006;max-width:520px;margin:auto;font-size:14px}
+#bar.on{display:flex}
+#bar span{flex:1;line-height:1.35}
+#bar button{border:0;border-radius:12px;min-height:44px;padding:0 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+#bar .go{background:#ffd76a;color:#18264d}
+#bar .x{background:none;color:#ffffffb3;padding:0 8px;font-size:18px}
+#sheet{position:fixed;inset:0;z-index:6;background:#0a0f1fa6;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .in{background:#fff;color:#141c33;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom))}
+#sheet h3{margin:0 0 6px;font-size:20px}
+#sheet ol{margin:12px 0 18px;padding-left:22px;line-height:1.9;font-size:16px}
+#sheet b{color:#2d64e8}
+#sheet .ok{width:100%;min-height:52px;border:0;border-radius:14px;background:#18264d;color:#fff;font:700 17px inherit;font-family:inherit}
 </style>
 </head>
 <body>
@@ -62,6 +75,62 @@ iframe{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width
     document.body.appendChild(f);
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+
+/* ---------- 앱 설치 안내 ---------- */
+(function () {
+  var ua = navigator.userAgent;
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (standalone || !document.querySelector('iframe') && !/[?&](k|admin)/.test(location.search)) return;
+  try { if (+localStorage.getItem('hc_bar_off') > Date.now()) return; } catch (e) {}
+  var kakao = /KAKAOTALK/i.test(ua), inapp = kakao || /NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  var android = /Android/i.test(ua), samsung = /SamsungBrowser/i.test(ua);
+  var deferred = null;
+
+  var bar = document.createElement('div'); bar.id = 'bar';
+  bar.innerHTML = '<span id="barT"></span><button class="go" id="barGo"></button><button class="x" id="barX" aria-label="닫기">✕</button>';
+  var sheet = document.createElement('div'); sheet.id = 'sheet';
+  sheet.innerHTML = '<div class="in"><h3>홈 화면에 앱 추가하기</h3><div id="shT"></div><button class="ok" id="shOk">알겠어요</button></div>';
+  document.body.appendChild(bar); document.body.appendChild(sheet);
+  function $(i) { return document.getElementById(i); }
+  function show(t, b) { $('barT').textContent = t; $('barGo').textContent = b; bar.classList.add('on'); }
+  function steps(html) { $('shT').innerHTML = html; sheet.classList.add('on'); }
+  $('shOk').onclick = function () { sheet.classList.remove('on'); };
+  sheet.onclick = function (e) { if (e.target === sheet) sheet.classList.remove('on'); };
+  $('barX').onclick = function () { bar.classList.remove('on'); try { localStorage.setItem('hc_bar_off', Date.now() + 3 * 864e5); } catch (e) {} };
+
+  if (inapp) {
+    show(kakao ? '카톡 안에서는 앱 설치가 안 돼요.' : '이 화면에서는 앱 설치가 안 돼요.', IOS ? '사파리로 열기' : '크롬으로 열기');
+    $('barGo').onclick = function () {
+      if (kakao) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+      else steps('<ol><li>오른쪽 위(또는 아래) <b>⋮ / ···</b> 메뉴를 눌러요</li><li><b>' + (IOS ? '사파리' : '다른 브라우저') + '로 열기</b>를 눌러요</li><li>열린 화면에서 <b>앱으로 설치</b>를 눌러요</li></ol>');
+    };
+    return;
+  }
+  if (IOS) {
+    show('홈 화면에 추가하면 앱처럼 열려요.', '📲 앱으로 설치');
+    $('barGo').onclick = function () { steps('<ol><li>화면 아래(또는 위) <b>공유 버튼 □↑</b>을 눌러요</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 눌러요</li></ol><p style="color:#66708a;font-size:14px;margin-top:-6px">홈 화면의 <b>노병훈T</b> 아이콘으로 열면 주소창 없이 열려요. 처음 한 번은 비밀번호를 다시 넣어 주세요.</p>'); };
+    return;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    show('앱으로 설치하면 주소창 없이 바로 열려요.', '📲 앱으로 설치');
+    $('barGo').onclick = function () {
+      deferred.prompt();
+      deferred.userChoice.then(function (r) { if (r.outcome === 'accepted') bar.classList.remove('on'); deferred = null; });
+    };
+  });
+  window.addEventListener('appinstalled', function () { bar.classList.remove('on'); });
+  setTimeout(function () {
+    if (deferred || bar.classList.contains('on')) return;
+    show('홈 화면에 추가하면 앱처럼 열려요.', '📲 앱으로 설치');
+    $('barGo').onclick = function () {
+      steps(samsung
+        ? '<ol><li>아래 <b>≡ 메뉴</b>를 눌러요</li><li><b>현재 페이지 추가 → 홈 화면</b>을 눌러요</li><li><b>추가</b>를 눌러요</li></ol>'
+        : '<ol><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요</li><li><b>설치 및 바로가기 만들기</b> (또는 <b>앱 설치</b>)를 눌러요</li><li><b>설치</b>를 눌러요</li></ol>'
+        + '<p style="color:#66708a;font-size:14px;margin-top:-6px">홈 화면의 <b>노병훈T</b> 아이콘으로 열어 주세요. 처음 한 번은 비밀번호를 다시 넣어 주세요.</p>');
+    };
+  }, android ? 4000 : 2500);
 })();
 </script>
 </body>
